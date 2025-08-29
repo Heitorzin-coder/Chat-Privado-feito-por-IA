@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chat Privado</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #1e1e1e; color: white; display: flex; flex-direction: column; height: 100vh; margin: 0; }
+    header { background: #333; padding: 10px; text-align: center; font-size: 18px; font-weight: bold; }
+    #chat { flex: 1; padding: 10px; overflow-y: auto; }
+    .msg { margin: 5px 0; padding: 8px; border-radius: 8px; max-width: 70%; }
+    .me { background: #007bff; align-self: flex-end; }
+    .other { background: #444; align-self: flex-start; }
+    #input-area { display: flex; padding: 10px; background: #222; }
+    input { flex: 1; padding: 10px; border: none; border-radius: 8px; }
+    button { padding: 10px; margin-left: 5px; border: none; border-radius: 8px; background: #007bff; color: white; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <header>💬 Chat Privado</header>
+  <div id="chat"></div>
+  <div id="input-area">
+    <input type="text" id="msgInput" placeholder="Digite sua mensagem...">
+    <button onclick="sendMessage()">Enviar</button>
+  </div>
+
+  <!-- Firebase -->
+  <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-firestore.js"></script>
+
+  <!-- Firebase -->
+    <script type="module">
+    // Importa funções do Firebase
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/9.6.1/firebase-app.js";
+    import { getFirestore, collection, addDoc, onSnapshot, query, orderBy } from "https://www.gstatic.com/firebasejs/9.6.1/firebase-firestore.js";
+
+    // Configuração do Firebase (substitua pelos seus dados)
+    const firebaseConfig = {
+        apiKey: "SUA_API_KEY",
+        authDomain: "SEU_PROJETO.firebaseapp.com",
+        projectId: "SEU_PROJETO",
+        storageBucket: "SEU_PROJETO.appspot.com",
+        messagingSenderId: "NUMERO",
+        appId: "APP_ID"
+    };
+
+    // Inicializa Firebase
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    // Pergunta o nome do usuário
+    let username = prompt("Escolha seu nome:");
+
+    // Função para enviar mensagem
+    async function sendMessage() {
+        const msgInput = document.getElementById("msgInput");
+        const msg = msgInput.value.trim();
+        if (msg === "") return;
+
+        await addDoc(collection(db, "messages"), {
+        user: username,
+        text: msg,
+        time: new Date()
+        });
+
+        msgInput.value = "";
+    }
+
+    // Mostra mensagens em tempo real
+    const chatDiv = document.getElementById("chat");
+    const q = query(collection(db, "messages"), orderBy("time"));
+
+    onSnapshot(q, (snapshot) => {
+        chatDiv.innerHTML = "";
+        snapshot.forEach(doc => {
+        const data = doc.data();
+        const div = document.createElement("div");
+        div.classList.add("msg");
+        div.classList.add(data.user === username ? "me" : "other");
+        div.innerText = `${data.user}: ${data.text}`;
+        chatDiv.appendChild(div);
+        });
+        chatDiv.scrollTop = chatDiv.scrollHeight;
+    });
+
+    // Conecta botão ao envio de mensagem
+    window.sendMessage = sendMessage;
+    </script>
+
+  <!-- Firebase App (necessário) -->
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app.js"></script>
+    <!-- Firestore Database -->
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-firestore.js"></script>
+</body>
+</html>
